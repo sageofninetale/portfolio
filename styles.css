@@ -366,6 +366,38 @@ body {
     border-radius: 50%;
 }
 
+.recognition-strip {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 13px;
+    font-weight: 500;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.recognition-strip strong {
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+}
+
+.recognition-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.recognition-logo {
+    flex-shrink: 0;
+}
+
+.recognition-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.25);
+}
+
 .hero-heading {
     max-width: 100%;
     white-space: nowrap;
@@ -2561,6 +2593,18 @@ footer a {
 
 .event-photo-selfie-wrap:hover .event-photo-img { transform: scale(1.03); }
 
+/* Founder House photos: fill the frame fully (no black bars), crop position tuned per photo */
+.fh-photo-wall {
+    object-fit: cover;
+    object-position: center 78%;
+}
+.fh-photo-arrival {
+    object-fit: cover;
+    object-position: center 15%;
+    height: 620px;
+}
+.fh-photo-wall { height: 540px; }
+
 /* Frosted glass caption tag */
 .event-photo-tag {
     position: absolute;
@@ -2649,6 +2693,7 @@ footer a {
 @media (min-width: 769px) and (max-width: 1024px) {
     .event-photo-backdrop { height: 420px; }
     .event-photo-selfie   { height: 390px; }
+    .fh-photo-arrival     { height: 640px; }
     .event-headline       { font-size: 40px; }
 }
 
@@ -2659,6 +2704,7 @@ footer a {
     .event-photo-selfie-wrap { margin-top: 0; }
     .event-photo-backdrop,
     .event-photo-selfie { height: 360px; }
+    .fh-photo-arrival { height: 520px; }
     .event-stats-row { flex-direction: column; align-items: flex-start; gap: 16px; }
     .event-wordmark  { align-items: flex-start; }
     .event-stat-num  { font-size: 22px; }
