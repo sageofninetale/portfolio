@@ -1527,130 +1527,6 @@ body::before {
     background: rgba(201, 169, 97, 0.15);
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   TERMINAL EASTER EGG
-   ═══════════════════════════════════════════════════════════════ */
-.terminal-container {
-    width: 100%;
-    max-width: 800px;
-    margin: 2rem auto;
-    background: #0a0a0a;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 255, 65, 0.2);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 255, 65, 0.1);
-    overflow: hidden;
-    position: relative;
-    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
-}
-
-.terminal-header {
-    background: #1a1a1a;
-    padding: 0.6rem 1rem;
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid rgba(0, 255, 65, 0.15);
-    position: relative;
-}
-
-.terminal-buttons {
-    display: flex;
-    gap: 8px;
-}
-
-.term-btn {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-}
-
-.term-close { background: #ff5f56; }
-.term-min { background: #ffbd2e; }
-.term-max { background: #27c93f; }
-
-.terminal-title {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    color: rgba(0, 255, 65, 0.6);
-    font-size: 0.85rem;
-    font-weight: 500;
-}
-
-.terminal-body {
-    padding: 1.5rem;
-    height: 380px;
-    overflow-y: auto;
-    color: #00ff41;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    text-shadow: 0 0 4px rgba(0, 255, 65, 0.4);
-}
-
-.terminal-body::-webkit-scrollbar {
-    width: 8px;
-}
-.terminal-body::-webkit-scrollbar-track {
-    background: #050505;
-}
-.terminal-body::-webkit-scrollbar-thumb {
-    background: rgba(0, 255, 65, 0.3);
-    border-radius: 4px;
-}
-
-.terminal-output {
-    white-space: pre-wrap;
-    margin-bottom: 0.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-}
-
-.terminal-input-line {
-    display: flex;
-    align-items: center;
-}
-
-.terminal-prompt {
-    color: #00ff41;
-    margin-right: 0.8rem;
-    white-space: nowrap;
-}
-
-.terminal-input {
-    background: transparent;
-    border: none;
-    color: #00ff41;
-    font-family: inherit;
-    font-size: inherit;
-    flex: 1;
-    outline: none;
-    text-shadow: inherit;
-}
-
-/* Blinking cursor effect for the input */
-.terminal-input:focus {
-    outline: none;
-}
-
-/* Subtle scanline overlay to sell the CRT vibe */
-.terminal-scanline {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0),
-        rgba(255, 255, 255, 0) 50%,
-        rgba(0, 0, 0, 0.1) 50%,
-        rgba(0, 0, 0, 0.1)
-    );
-    background-size: 100% 4px;
-    pointer-events: none;
-    z-index: 10;
-}
-
 /* Easter Egg Stars */
 .easter-egg-star {
     position: absolute;
@@ -2761,7 +2637,7 @@ footer a {
     overflow: hidden;
 }
 
-/* Subtle scanline overlay — echoes the Terminal section */
+/* Subtle scanline overlay */
 .lab-card::after {
     content: '';
     position: absolute;
