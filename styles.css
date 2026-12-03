@@ -3142,3 +3142,6 @@ footer a {
 @media (max-width: 768px) {
     .event-headline { white-space: normal; }
 }
+
+/* CyberForte cards: branded images with no dark fade, crisp edge into the card body */
+.project-img-wrapper.no-fade { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
