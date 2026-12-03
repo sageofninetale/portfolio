@@ -3225,3 +3225,44 @@ footer a {
     .chat-toggle-label { display: none; }
     #chat-toggle-btn { padding: 12px; }
 }
+/* ============================================
+   DEC 2026 ADDITIONS: Built for CyberForte tier, YC hackathon
+   ============================================ */
+.tier-label-new {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.08);
+    color: #f5f5f7;
+    border: 1px solid rgba(255,255,255,0.25);
+}
+
+/* New project cards show their full description (no 3-line clamp) */
+.project-desc.project-desc-full {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    overflow: visible;
+}
+
+.project-note {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.42);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.grad-cra-genie  { background: linear-gradient(135deg, #0b0d18 0%, #2a0c14 100%); }
+.grad-fortecrew  { background: linear-gradient(135deg, #f4f4f6 0%, #f3dfe3 100%); }
+
+.yc-photo-team   { object-position: center 40%; }
+.yc-photo-screen { object-position: center 55%; }
+
+/* Let long event headlines wrap on phones instead of being cut off */
+@media (max-width: 768px) {
+    .event-headline { white-space: normal; }
+}
