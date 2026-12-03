@@ -2313,18 +2313,46 @@ footer a {
 
 .event-badge-dot {
     display: block;
+    position: relative;
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: #00d4ff;
-    box-shadow: 0 0 8px rgba(0, 212, 255, 0.9);
     flex-shrink: 0;
     animation: event-badge-pulse 2.4s ease-in-out infinite;
 }
 
+/* The glow pulse cross-fades two pre-painted shadows (opacity only), so it runs
+   on the compositor instead of repainting the box-shadow every frame. */
+.event-badge-dot::before,
+.event-badge-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.event-badge-dot::before {
+    box-shadow: 0 0 8px rgba(0, 212, 255, 0.9);
+    animation: event-badge-glow-a 2.4s ease-in-out infinite;
+}
+.event-badge-dot::after {
+    box-shadow: 0 0 16px rgba(0, 212, 255, 0.4);
+    opacity: 0;
+    animation: event-badge-glow-b 2.4s ease-in-out infinite;
+}
+
 @keyframes event-badge-pulse {
-    0%, 100% { box-shadow: 0 0 8px rgba(0, 212, 255, 0.9); opacity: 1; }
-    50%       { box-shadow: 0 0 16px rgba(0, 212, 255, 0.4); opacity: 0.7; }
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.7; }
+}
+@keyframes event-badge-glow-a {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+}
+@keyframes event-badge-glow-b {
+    0%, 100% { opacity: 0; }
+    50%       { opacity: 1; }
 }
 
 .event-headline {
@@ -2413,6 +2441,9 @@ footer a {
     position: relative;
     border-radius: 16px;
     overflow: hidden;
+    /* Own compositor layer: the GSAP slide/scale entrance and hover zoom no longer
+       re-rasterise the large blurred shadow and photo on every frame. */
+    will-change: transform;
     box-shadow:
         0 0 0 1px rgba(212, 165, 116, 0.25),
         0 20px 60px rgba(0, 0, 0, 0.55),
@@ -3145,3 +3176,86 @@ footer a {
 
 /* CyberForte cards: branded images with no dark fade, crisp edge into the card body */
 .project-img-wrapper.no-fade { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+
+/* Scroll performance: while the opaque Events sections cover the whole viewport,
+   the fixed hero video and sparkles behind them cannot be seen, so script.js adds
+   body.bg-hidden and they stop animating and compositing. No visual change. */
+body.bg-hidden .video-background { visibility: hidden; }
+body.bg-hidden .sparkle { animation-play-state: paused; }
+
+/* ============================================
+   PHONE AND RECRUITER-READY FIXES (3 Dec 2026)
+   Layout-neutral: larger tap areas use negative margins or
+   invisible pseudo-elements, so nothing moves visually.
+   ============================================ */
+
+/* Events: keep text and photos off the screen edge (was 0px on phones, 5px at 1210) */
+.event-section > .container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+@media (max-width: 768px) {
+    .event-section > .container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+}
+
+/* Bigger invisible tap areas (were 15 to 21px tall) */
+.nav-links-centered a {
+    padding: 12px 4px;
+    margin: -12px -4px;
+}
+.nav-social a {
+    padding: 8px;
+    margin: -8px;
+}
+.read-more-btn,
+a.recognition-item {
+    position: relative;
+}
+.read-more-btn::after,
+a.recognition-item::after {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
+}
+.speak-btn {
+    padding: 8px;
+    margin: -2px -8px -8px;
+}
+
+/* Hero recognition strip on phones: one centred line per item, no orphan dividers */
+@media (max-width: 768px) {
+    .recognition-strip {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .recognition-divider { display: none; }
+    .recognition-item {
+        display: block;
+        text-align: center;
+        line-height: 1.5;
+    }
+    .recognition-item .recognition-logo {
+        display: inline-block;
+        vertical-align: -3px;
+        margin-right: 6px;
+    }
+}
+
+/* Ask Aryan: tucks away while the reader scrolls down through content,
+   comes back on scroll up, near the top and at the contact section */
+#ask-aryan-widget {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+#ask-aryan-widget.chat-tucked {
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Room under the footer line so the Ask Aryan button never sits on the copyright text */
+@media (max-width: 768px) {
+    .footer { padding-bottom: 96px; }
+}

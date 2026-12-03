@@ -221,46 +221,39 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 const navbar = document.querySelector('.web3-nav');
 let lastScroll = 0;
 
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    // Change navbar background when scrolling
-    if (currentScroll > 100) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-    
-    lastScroll = currentScroll;
-});
+// (navbar class toggle now runs inside the single rAF scroll loop below)
 
 // Active Navigation Link on Scroll
 const sections = document.querySelectorAll('section[id]');
 const navLinks = document.querySelectorAll('.nav-links-centered a');
 
-function activateNavLink() {
-    let current = '';
-    const scrollPosition = window.pageYOffset + 200;
-
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.offsetHeight;
-        const sectionId = section.getAttribute('id');
-
-        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-            current = sectionId;
-        }
-    });
-
-    navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === `#${current}`) {
-            link.classList.add('active');
-        }
-    });
+// Section offsets are cached and refreshed on resize/load, so scrolling never forces a layout read.
+let sectionBounds = [];
+function measureSections() {
+    sectionBounds = Array.from(sections).map(section => ({
+        id: section.getAttribute('id'),
+        top: section.offsetTop,
+        height: section.offsetHeight
+    }));
 }
 
-window.addEventListener('scroll', activateNavLink);
+let activeNavId = null;
+function activateNavLink(scrollY) {
+    let current = '';
+    const scrollPosition = scrollY + 200;
+
+    sectionBounds.forEach(b => {
+        if (scrollPosition >= b.top && scrollPosition < b.top + b.height) {
+            current = b.id;
+        }
+    });
+
+    if (current === activeNavId) return;
+    activeNavId = current;
+    navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+    });
+}
 
 // Mobile Menu Toggle
 const hamburger = document.querySelector('.hamburger');
@@ -329,25 +322,7 @@ const observer = new IntersectionObserver((entries) => {
 const animatedElements = document.querySelectorAll('.animate-on-scroll');
 animatedElements.forEach(el => observer.observe(el));
 
-// Parallax effect on sections
-let ticking = false;
-window.addEventListener('scroll', () => {
-    if (!ticking) {
-        window.requestAnimationFrame(() => {
-            const scrolled = window.pageYOffset;
-            
-            // Parallax on about section
-            const aboutSection = document.querySelector('#about');
-            if (aboutSection && scrolled > aboutSection.offsetTop - window.innerHeight) {
-                const speed = (scrolled - aboutSection.offsetTop + window.innerHeight) * 0.3;
-                aboutSection.style.backgroundPositionY = `-${speed}px`;
-            }
-            
-            ticking = false;
-        });
-        ticking = true;
-    }
-});
+// Parallax on the about section now runs inside the single rAF scroll loop below.
 
 // Project card 3D tilt effect on hover - DISABLED to prevent glitch
 // The CSS hover effect is sufficient for a smooth experience
@@ -366,28 +341,122 @@ skillTags.forEach(tag => {
     });
 });
 
-// Scroll progress indicator
+// Scroll progress indicator (scaled with a transform so scrolling never triggers layout)
 const scrollProgress = document.createElement('div');
 scrollProgress.className = 'scroll-progress';
 scrollProgress.style.cssText = `
     position: fixed;
     top: 0;
     left: 0;
-    width: 0%;
+    width: 100%;
     height: 3px;
     background: linear-gradient(90deg, #0090bb 0%, #00d4ff 55%, #90e0ef 100%);
     z-index: 10001;
-    transition: width 0.1s ease;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.1s ease;
     box-shadow: 0 0 8px rgba(0, 212, 255, 0.55);
 `;
 document.body.appendChild(scrollProgress);
 
-window.addEventListener('scroll', () => {
-    const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const scrolled = (window.scrollY / windowHeight) * 100;
-    scrollProgress.style.width = scrolled + '%';
-});
+// ── Single scroll loop ──────────────────────────────────────────────
+// One passive listener, one rAF per frame, cached geometry. While the opaque
+// Events sections fill the viewport, the fixed hero video and sparkles behind
+// them are fully hidden, so they are paused to free the CPU/GPU.
+const aboutSectionEl = document.querySelector('#about');
+const heroVideoEl = document.querySelector('.video-background video');
+let geom = { docMax: 1, aboutTop: 0, aboutBottom: 0, eventsTop: -1, eventsBottom: -1 };
+function measureGeometry() {
+    measureSections();
+    geom.docMax = Math.max(1, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+    if (aboutSectionEl) {
+        geom.aboutTop = aboutSectionEl.offsetTop;
+        geom.aboutBottom = geom.aboutTop + aboutSectionEl.offsetHeight;
+    }
+    const firstEvent = document.querySelector('#event');
+    const lastEvent = document.querySelector('#yc-hackathon');
+    if (firstEvent && lastEvent) {
+        geom.eventsTop = firstEvent.offsetTop;
+        geom.eventsBottom = lastEvent.offsetTop + lastEvent.offsetHeight;
+    }
+}
 
+let bgPaused = false;
+function setBackgroundPaused(paused) {
+    if (paused === bgPaused) return;
+    bgPaused = paused;
+    document.body.classList.toggle('bg-hidden', paused);
+    if (!heroVideoEl) return;
+    if (paused) heroVideoEl.pause();
+    else { const p = heroVideoEl.play(); if (p && p.catch) p.catch(() => {}); }
+}
+
+let navScrolled = null;
+let scrollTicking = false;
+function onScrollFrame() {
+    scrollTicking = false;
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+
+    const scrolledNav = y > 100;
+    if (navbar && scrolledNav !== navScrolled) {
+        navScrolled = scrolledNav;
+        navbar.classList.toggle('scrolled', scrolledNav);
+    }
+
+    activateNavLink(y);
+
+    scrollProgress.style.transform = `scaleX(${Math.min(1, y / geom.docMax)})`;
+
+    // Parallax on about section, only while it is on screen
+    if (aboutSectionEl && y > geom.aboutTop - vh && y < geom.aboutBottom) {
+        const speed = (y - geom.aboutTop + vh) * 0.3;
+        aboutSectionEl.style.backgroundPositionY = `-${speed}px`;
+    }
+
+    setBackgroundPaused(geom.eventsTop >= 0 && y >= geom.eventsTop && y + vh <= geom.eventsBottom);
+
+    updateChatTuck(y, vh);
+}
+
+// Ask Aryan button: hidden while scrolling down through content so it never sits on
+// top of text, shown again on scroll up, near the top, at the bottom, or while open.
+let lastChatY = window.scrollY;
+let chatTucked = false;
+function updateChatTuck(y, vh) {
+    const widget = document.getElementById('ask-aryan-widget');
+    if (!widget) return;
+    const panel = document.getElementById('chat-panel');
+    const open = panel && panel.classList.contains('open');
+    const dy = y - lastChatY;
+    let tuck = chatTucked;
+    if (open || y < vh * 0.6 || y + vh >= geom.docMax + vh - 400) tuck = false;
+    else if (dy > 4) tuck = true;
+    else if (dy < -4) tuck = false;
+    if (Math.abs(dy) > 4 || tuck === false) lastChatY = y;
+    if (tuck !== chatTucked) {
+        chatTucked = tuck;
+        widget.classList.toggle('chat-tucked', tuck);
+    }
+}
+function requestScrollFrame() {
+    if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(onScrollFrame);
+    }
+}
+window.addEventListener('scroll', requestScrollFrame, { passive: true });
+window.addEventListener('resize', () => { measureGeometry(); requestScrollFrame(); }, { passive: true });
+window.addEventListener('load', () => { measureGeometry(); requestScrollFrame(); });
+if (window.ResizeObserver) {
+    let roTimer = null;
+    new ResizeObserver(() => {
+        clearTimeout(roTimer);
+        roTimer = setTimeout(() => { measureGeometry(); requestScrollFrame(); }, 150);
+    }).observe(document.body);
+}
+measureGeometry();
+requestScrollFrame();
 
 // ============================================
 // PROJECTS ANIMATIONS
