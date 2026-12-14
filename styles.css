@@ -3259,3 +3259,18 @@ a.recognition-item::after {
 @media (max-width: 768px) {
     .footer { padding-bottom: 96px; }
 }
+
+/* algosoup FDE Hackathon (14 Dec 2026): photo crops, link row, card colour */
+.algosoup-photo-team     { object-position: center 55%; }
+.algosoup-photo-building { object-position: center 62%; }
+.event-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: -16px; }
+.grad-follow-up-desk { background: linear-gradient(135deg, #5a0f3a 0%, #2a0619 100%); }
+.follow-up-desk-img { object-position: center 45%; }
+/* Hero strip: below this width the fifth item wraps to its own line, so drop the divider that would end line one */
+@media (max-width: 1469px) {
+    .recognition-divider.rd-algosoup { display: none; }
+    .recognition-strip { row-gap: 10px; }
+}
+/* Bronze 3rd place medal beside the event highlight label */
+.event-hl-label.event-hl-medal { display: inline-flex; align-items: center; gap: 8px; }
+.bronze-medal { flex-shrink: 0; display: inline-block; }

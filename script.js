@@ -374,7 +374,7 @@ function measureGeometry() {
         geom.aboutBottom = geom.aboutTop + aboutSectionEl.offsetHeight;
     }
     const firstEvent = document.querySelector('#event');
-    const lastEvent = document.querySelector('#yc-hackathon');
+    const lastEvent = document.querySelector('#algosoup-hackathon');
     if (firstEvent && lastEvent) {
         geom.eventsTop = firstEvent.offsetTop;
         geom.eventsBottom = lastEvent.offsetTop + lastEvent.offsetHeight;
